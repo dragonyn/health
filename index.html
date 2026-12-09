@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>나의 건강 수첩</title>
-<meta name="claude:search" content="개인 건강 기록 앱. 매일 공복혈당·혈압·체중을 기록하고, 운동량을 주간 목표와 함께 분석하며, 신체 증상과 약 복용 체크를 남깁니다. 휴대폰 홈 화면에 앱으로 설치할 수 있고 백업 파일로 기록을 옮길 수 있습니다. 약 상자처럼 칸이 나뉜 흰 바탕에 초록과 분홍 블록, 추세 그래프와 한 달 기록 달력이 있습니다. 혈당 일지, 혈압 수첩, 체중 기록과 BMI, 복약 체크리스트, 건강 다이어리.">
+<meta name="claude:search" content="개인 건강 기록 앱. 매일 공복혈당·혈압·체중을 기록하고, 운동량을 주간 목표와 함께 분석하며, 신체 증상과 약 복용 체크를 남깁니다. 휴대폰 홈 화면에 앱으로 설치할 수 있고, 로그인하면 여러 기기에서 같은 기록을 봅니다. 약 상자처럼 칸이 나뉜 흰 바탕에 초록과 분홍 블록, 추세 그래프와 한 달 기록 달력이 있습니다. 혈당 일지, 혈압 수첩, 체중 기록과 BMI, 복약 체크리스트, 건강 다이어리.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
 <style>
 /* VOICE everyday, calm and clinical: a personal record you keep for your doctor
@@ -33,7 +33,8 @@ header{border-top:calc(10px + env(safe-area-inset-top,0px)) solid var(--em);padd
 .hd{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px}
 h1{font-size:clamp(30px,4.4vw,44px);line-height:1.15;letter-spacing:-.03em;margin:0;font-weight:800}
 .sub{color:var(--mut);margin:6px 0 0;font-size:15px}
-.sync{font-size:13px;color:var(--mut);display:flex;align-items:center;gap:6px}
+.sync{font:13px Pretendard,sans-serif;color:var(--mut);display:flex;align-items:center;gap:6px;background:none;border:0;padding:6px 0;min-height:40px;cursor:default}
+.sync.link{cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .sync i{width:8px;height:8px;border-radius:50%;background:var(--amb);display:inline-block}
 .sync.ok i{background:var(--em)}
 nav{display:flex;gap:4px;overflow-x:auto;border-bottom:2px solid var(--ink);margin-top:18px;scrollbar-width:none}
@@ -141,7 +142,7 @@ section{padding-top:16px}
 <header class="wrap">
   <div class="hd">
     <div><h1>나의 건강 수첩</h1><p class="sub" id="today">오늘의 기록</p></div>
-    <div class="sync" id="sync"><i></i><span>불러오는 중…</span></div>
+    <button class="sync" id="sync" type="button"><i></i><span>불러오는 중…</span></button>
   </div>
   <nav role="tablist" id="nav">
     <button role="tab" data-t="home" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span class="lf">오늘</span><span class="ls">오늘</span></button>
@@ -282,11 +283,20 @@ section{padding-top:16px}
 <footer class="wrap">
   <div class="btns" style="margin-bottom:10px"><button class="btn ghost sm" id="csv">전체 기록 CSV 복사</button><button class="btn ghost sm" id="sum">진료용 요약 복사</button></div>
   <div class="btns" style="margin-bottom:10px"><button class="btn ghost sm" id="bk-save">백업 파일 저장</button><button class="btn ghost sm" id="bk-copy">백업 복사</button><button class="btn ghost sm" id="bk-open">백업 가져오기</button></div>
-  <p style="margin:0 0 8px">휴대폰 앱으로 쓸 때 기록은 그 휴대폰에만 저장됩니다. 기기를 바꾸거나 앱을 지우기 전에 백업 파일을 저장해 두세요.</p>
+  <p style="margin:0 0 8px" id="store-note">로그인하면 기록이 계정에 저장되어 휴대폰과 컴퓨터 어디서든 볼 수 있습니다. 로그인하지 않으면 이 기기에만 저장됩니다.</p>
   이 수첩은 기록을 돕는 도구이며 진단이나 처방을 대신하지 않습니다. 값이 기준을 자주 벗어나면 담당 의사와 상의하세요.
 </footer>
 
 <dialog id="dlg"><p id="dlg-t" style="margin-top:0"></p><div class="btns"><button class="btn" id="dlg-y">삭제</button><button class="btn ghost" id="dlg-n">취소</button></div></dialog>
+<dialog id="acct"><h3 id="ac-h">로그인</h3>
+<div id="ac-out"><p class="note">로그인하면 휴대폰, 컴퓨터 어디서든 같은 기록을 봅니다. 기록은 본인만 볼 수 있습니다.</p>
+<form id="ac-f" style="gap:10px"><label>이메일 <input id="ac-email" type="email" autocomplete="username" required></label><label>비밀번호 (6자 이상) <input id="ac-pw" type="password" autocomplete="current-password" minlength="6" required></label>
+<div class="btns"><button class="btn em" type="submit">로그인</button><button class="btn ghost" type="button" id="ac-up">회원가입</button></div>
+<div><button class="ib" type="button" id="ac-forgot">비밀번호를 잊었어요</button></div></form></div>
+<div id="ac-in" hidden><p id="ac-who" style="margin-top:0;font-weight:700"></p><div class="btns"><button class="btn em" id="ac-sync" type="button">지금 동기화</button><button class="btn ghost" id="ac-logout" type="button">로그아웃</button></div></div>
+<div id="ac-reset" hidden><form id="ac-rf" style="gap:10px"><label>새 비밀번호 (6자 이상) <input id="ac-npw" type="password" autocomplete="new-password" minlength="6" required></label><div class="btns"><button class="btn em" type="submit">비밀번호 바꾸기</button></div></form></div>
+<p class="note" id="ac-msg" role="status" style="margin:12px 0 0"></p>
+<div class="btns" style="margin-top:8px"><button class="btn ghost sm" id="ac-close" type="button">닫기</button></div></dialog>
 <dialog id="imp"><h3>백업 가져오기</h3><p class="note">백업 파일을 고르거나, 복사해 둔 백업 내용을 붙여 넣으세요. 같은 기록은 덮어쓰고 없는 기록은 더합니다.</p>
 <form id="imp-f" method="dialog" style="gap:10px"><label>백업 파일 <input id="imp-file" type="file" accept=".json,application/json"></label><label>또는 붙여 넣기 <textarea id="imp-txt" rows="4"></textarea></label><div class="btns"><button class="btn em" id="imp-y" type="button">가져오기</button><button class="btn ghost" id="imp-n" type="button">닫기</button></div></form></dialog>
 <div class="toast" id="toast"><span id="toast-t"></span><button id="toast-u" hidden>되돌리기</button></div>
@@ -340,7 +350,7 @@ function sample(){
 
 /* ---------- storage: private db docs per month (YYYY-MM) + "profile", local fallback ---------- */
 const KIND=['g','b','w','e','s','ml'];
-let S={g:[],b:[],w:[],e:[],s:[],ml:[],meds:[],wt:''}, demo=false, db=null, col=null, live=false, months={}, prof=null, last=null;
+let S={g:[],b:[],w:[],e:[],s:[],ml:[],meds:[],wt:''}, demo=false, db=null, col=null, live=false, months={}, prof=null, last=null, owner=null, MODE='local';
 const LS='health-log-v1';
 function setSync(t,ok){$('#sync').className='sync'+(ok?' ok':'');$('#sync span').textContent=t}
 function rebuild(){
@@ -350,10 +360,11 @@ function rebuild(){
   const empty=!st.meds.length&&KIND.every(k=>!st[k].length);
   demo=empty;S=empty?sample():st;for(const k of KIND)S[k].sort((a,b)=>(b.date+(b.time||'')).localeCompare(a.date+(a.time||'')));$('#demo').hidden=!demo;render();
 }
-function localLoad(){try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j){months=j.months||{};prof=j.prof||null}}catch(e){}}
-function localSave(){try{localStorage.setItem(LS,JSON.stringify({months,prof}))}catch(e){}}
+function localLoad(){try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j){months=j.months||{};prof=j.prof||null;owner=j.owner||null}}catch(e){}}
+function localSave(){try{localStorage.setItem(LS,JSON.stringify({months,prof,owner}))}catch(e){}}
 const queue={};
 async function writeDoc(key,data){
+  if(MODE==='sb'){localSave();dirty.add(key);saveDirty();if(sbUser)flushSoon();return}
   if(!col){localSave();return}
   queue[key]=(queue[key]||Promise.resolve()).then(()=>col.doc(key).set(data)).catch(e=>{toast('저장하지 못했습니다. 다시 시도해 주세요.');setSync('저장 실패',false)});
   return queue[key];
@@ -367,9 +378,76 @@ async function putItem(k,it,oldMonth){
 async function delItem(k,it){const m=monthOf(it),d={...blank(),...months[m]};d[k]=(d[k]||[]).filter(x=>x.id!==it.id);months[m]=d;rebuild();await writeDoc(m,d)}
 async function putProf(p){prof={...(prof||{}),...p};rebuild();await writeDoc('profile',prof)}
 
+/* ---------- Supabase sync (installed app / GitHub Pages) ---------- */
+const SB_URL='https://hvjgbryndmfxmjjjenvv.supabase.co',SB_KEY='sb_publishable_mNBOKoEmZsTDBXn3oqpq4Q_CfqKOW5G',SB_SRC='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js';
+const DIRTY='health-log-dirty';let sb=null,sbUser=null,flushing=Promise.resolve(),lastPull=0;
+const dirty=new Set((()=>{try{return JSON.parse(localStorage.getItem(DIRTY)||'[]')}catch(e){return[]}})());
+function saveDirty(){try{localStorage.setItem(DIRTY,JSON.stringify([...dirty]))}catch(e){}}
+function mergeInto(dst,src){let n=0;for(const[k,m]of Object.entries(src||{})){if(!/^\d{4}-\d{2}$/.test(k)||!m)continue;const d={...blank(),...dst[k]};for(const kind of KIND){if(!Array.isArray(m[kind]))continue;const map=new Map((d[kind]||[]).map(x=>[x.id,x]));for(const it of m[kind])if(it&&it.id&&it.date){if(!map.has(it.id))n++;map.set(it.id,it)}d[kind]=[...map.values()]}dst[k]=d}return n}
+function mergeProf(a,b){if(!a)return b;if(!b)return a;const mm=new Map((b.meds||[]).map(x=>[x.id,x]));for(const m of a.meds||[])mm.set(m.id,m);return{...b,...a,meds:[...mm.values()]}}
+const sbOk=()=>setSync(dirty.size?'올릴 기록 '+dirty.size+'건 대기 중':'계정에 저장됨 · '+(sbUser.email||''),!dirty.size);
+async function flush(){
+  if(!sbUser||!sb)return;
+  for(const k of [...dirty]){
+    const data=k==='profile'?(prof||{}):(months[k]||blank());
+    let error=null;try{({error}=await sb.from('health_docs').upsert({user_id:sbUser.id,doc_key:k,data},{onConflict:'user_id,doc_key'}))}catch(e){error=e}
+    if(error){setSync(navigator.onLine?'저장 실패 · 잠시 후 다시 올립니다':'오프라인 · 연결되면 올립니다',false);return}
+    dirty.delete(k);saveDirty();
+  }
+  sbOk();
+}
+function flushSoon(){flushing=flushing.then(flush,flush);return flushing}
+async function sbFetch(){const{data,error}=await sb.from('health_docs').select('doc_key,data');if(error)throw error;const mm={};let pp=null;for(const r of data||[]){if(r.doc_key==='profile')pp=r.data;else mm[r.doc_key]=r.data}return{mm,pp}}
+async function sbPull(){
+  if(!sbUser)return;await flushSoon();
+  try{const{mm,pp}=await sbFetch();let p2=pp;for(const k of dirty){if(k==='profile'){if(prof)p2=prof}else if(months[k])mm[k]=months[k]}months=mm;prof=p2;lastPull=Date.now();localSave();rebuild();sbOk()}
+  catch(e){setSync(navigator.onLine?'동기화 실패 · 이 기기에 저장':'오프라인 · 이 기기에 저장',false)}
+}
+async function adopt(){
+  setSync('동기화 중…',false);
+  try{
+    const{mm,pp}=await sbFetch();
+    if(owner&&owner!==sbUser.id){months={};prof=null;dirty.clear()}
+    if(!owner){const n=mergeInto(mm,months);const p2=mergeProf(pp,prof);for(const k of Object.keys(months))dirty.add(k);if(prof)dirty.add('profile');months=mm;prof=p2;if(n)toast('이 기기의 기록 '+n+'건을 계정에 합쳤습니다')}
+    else{let p2=pp;for(const k of dirty){if(k==='profile'){if(prof)p2=prof}else if(months[k])mm[k]=months[k]}months=mm;prof=p2}
+    owner=sbUser.id;lastPull=Date.now();saveDirty();localSave();rebuild();await flushSoon();
+  }catch(e){setSync('동기화 실패 · 잠시 후 다시',false)}
+}
+async function onAuth(ev,ses){
+  const u=ses?.user||null;
+  if(ev==='PASSWORD_RECOVERY'){sbUser=u;acctView('reset');$('#acct').showModal();return}
+  if(!u){sbUser=null;setSync(owner?'로그아웃됨':'로그인하면 어디서든 볼 수 있어요',false);return}
+  const first=!sbUser||sbUser.id!==u.id;sbUser=u;
+  if(first)await adopt();
+}
+function startSb(){
+  MODE='sb';$('#sync').classList.add('link');setSync(navigator.onLine?'연결 중…':'오프라인 · 이 기기에 저장',false);
+  const sc=document.createElement('script');sc.src=SB_SRC;
+  sc.onload=()=>{try{sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});sb.auth.onAuthStateChange((ev,ses)=>setTimeout(()=>onAuth(ev,ses),0))}catch(e){setSync('서버 연결 실패 · 이 기기에 저장',false)}};
+  sc.onerror=()=>setSync('오프라인 · 이 기기에 저장',false);document.head.appendChild(sc);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-lastPull>15000)sbPull()});
+  addEventListener('online',()=>sbPull());
+  setInterval(()=>{if(sbUser&&dirty.size)flushSoon()},60000);
+}
+/* account dialog */
+const acMsg=t=>$('#ac-msg').textContent=t||'';
+const KO={'Invalid login credentials':'이메일 또는 비밀번호가 맞지 않습니다.','Email not confirmed':'메일함의 인증 링크를 먼저 눌러 주세요.','User already registered':'이미 가입된 이메일입니다. 로그인해 주세요.'};
+const koErr=e=>KO[e?.message]||(/rate limit|security purposes/i.test(e?.message||'')?'요청이 많습니다. 1분쯤 뒤에 다시 해 주세요.':/password/i.test(e?.message||'')?'비밀번호는 6자 이상으로 정해 주세요.':navigator.onLine?'처리하지 못했습니다: '+(e?.message||''):'인터넷에 연결된 뒤 다시 해 주세요.');
+function acctView(v){$('#ac-out').hidden=v!=='out';$('#ac-in').hidden=v!=='in';$('#ac-reset').hidden=v!=='reset';$('#ac-h').textContent=v==='in'?'내 계정':v==='reset'?'새 비밀번호':'로그인';if(v==='in')$('#ac-who').textContent=(sbUser?.email||'')+' 계정으로 로그인됨'}
+$('#sync').onclick=()=>{if(MODE!=='sb')return;if(!sb){toast('서버에 연결하지 못했습니다. 인터넷 연결을 확인해 주세요');return}acMsg('');acctView(sbUser?'in':'out');$('#acct').showModal()};
+$('#ac-close').onclick=()=>$('#acct').close();
+$('#ac-f').onsubmit=async e=>{e.preventDefault();acMsg('로그인 중…');const{error}=await sb.auth.signInWithPassword({email:v('#ac-email'),password:$('#ac-pw').value});if(error){acMsg(koErr(error));return}$('#ac-pw').value='';$('#acct').close();toast('로그인했습니다')};
+$('#ac-up').onclick=async()=>{const email=v('#ac-email'),password=$('#ac-pw').value;if(!$('#ac-email').checkValidity()||password.length<6){acMsg('이메일과 6자 이상의 비밀번호를 입력해 주세요.');return}acMsg('가입 중…');const{data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}});if(error){acMsg(koErr(error));return}if(data.session){$('#acct').close();toast('가입하고 로그인했습니다')}else acMsg('인증 메일을 보냈습니다. 메일의 링크를 누른 뒤 여기서 로그인하세요.')};
+$('#ac-forgot').onclick=async()=>{const email=v('#ac-email');if(!$('#ac-email').checkValidity()||!email){acMsg('위에 가입한 이메일을 먼저 입력해 주세요.');return}const{error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});acMsg(error?koErr(error):'비밀번호 재설정 메일을 보냈습니다. 메일의 링크를 눌러 주세요.')};
+$('#ac-rf').onsubmit=async e=>{e.preventDefault();const{error}=await sb.auth.updateUser({password:$('#ac-npw').value});if(error){acMsg(koErr(error));return}$('#ac-npw').value='';acMsg('');$('#acct').close();toast('비밀번호를 바꿨습니다')};
+$('#ac-sync').onclick=async()=>{acMsg('동기화 중…');await sbPull();acMsg(dirty.size?'일부 기록을 아직 올리지 못했습니다. 인터넷 연결을 확인해 주세요.':'최신 상태입니다.')};
+$('#ac-logout').onclick=async()=>{
+  if(dirty.size&&!(await new Promise(r=>{$('#acct').close();ask('아직 서버에 올리지 못한 기록이 '+dirty.size+'건 있습니다. 로그아웃하면 이 기록은 사라집니다. 그래도 로그아웃할까요?','로그아웃').then(r)})))return;
+  await sb.auth.signOut();months={};prof=null;owner=null;dirty.clear();saveDirty();localSave();rebuild();$('#acct').open&&$('#acct').close();toast('로그아웃했습니다. 기록은 계정에 그대로 있습니다');setSync('로그인하면 어디서든 볼 수 있어요',false)};
+
 async function connect(){
   localLoad();rebuild();setSync('이 기기에만 저장 중',false);
-  if(!window.claude?.use)return;
+  if(!window.claude?.use){startSb();return}
   const timer=setTimeout(()=>{if(!live)setSync('연결 지연 · 이 기기에 임시 저장',false)},10000);
   try{
     db=await claude.use('db');const user=await claude.use('user');
@@ -397,7 +475,7 @@ function startReal(){if(demo){demo=false;$('#demo').hidden=true}}
 let tt=null,undoFn=null;
 function toast(t,undo){$('#toast-t').textContent=t;undoFn=undo||null;$('#toast-u').hidden=!undo;$('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('on'),undo?6000:2600)}
 $('#toast-u').onclick=()=>{if(undoFn)undoFn();undoFn=null;$('#toast').classList.remove('on')};
-function ask(t){return new Promise(res=>{const d=$('#dlg');$('#dlg-t').textContent=t;$('#dlg-y').onclick=()=>{d.close();res(true)};$('#dlg-n').onclick=()=>{d.close();res(false)};d.showModal()})}
+function ask(t,yes){return new Promise(res=>{const d=$('#dlg');$('#dlg-t').textContent=t;$('#dlg-y').textContent=yes||'삭제';$('#dlg-y').onclick=()=>{d.close();res(true)};$('#dlg-n').onclick=()=>{d.close();res(false)};d.showModal()})}
 
 /* ---------- tabs ---------- */
 const TABS=['home','glu','bp','wt','ex','sy','md'];
