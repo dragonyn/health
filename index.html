@@ -601,7 +601,9 @@ $('#sum').onclick=()=>{const g=inLast(S.g,30),b=inLast(S.b,30),wl=inLast(S.w,30)
 
 /* ---------- backup ---------- */
 const backup=()=>JSON.stringify({app:'health-log',v:1,saved:new Date().toISOString(),months,prof});
-$('#bk-save').onclick=()=>{if(demo){toast('저장된 기록이 아직 없습니다');return}try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([backup()],{type:'application/json'}));a.download='건강수첩-백업-'+today()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('백업 파일을 저장했습니다')}catch(e){toast('이 화면에서는 파일 저장이 막혀 있습니다. 백업 복사를 쓰세요')}};
+$('#bk-save').onclick=async()=>{if(demo){toast('저장된 기록이 아직 없습니다');return}const fn='건강수첩-백업-'+today()+'.json';
+  if(window.claude?.use){try{const dl=await claude.use('downloads');if(dl){await dl.save({filename:fn,data:backup()});toast('백업 파일을 저장했습니다');return}}catch(e){toast('저장이 취소되었습니다. 백업 복사를 써도 됩니다');return}}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([backup()],{type:'application/json'}));a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('백업 파일을 저장했습니다')}catch(e){toast('이 화면에서는 파일 저장이 막혀 있습니다. 백업 복사를 쓰세요')}};
 $('#bk-copy').onclick=()=>{if(demo){toast('저장된 기록이 아직 없습니다');return}copy(backup(),'백업 내용을 복사했습니다. 메모 앱 등에 붙여 두세요')};
 $('#bk-open').onclick=()=>{$('#imp-file').value='';$('#imp-txt').value='';$('#imp').showModal()};
 $('#imp-n').onclick=()=>$('#imp').close();
