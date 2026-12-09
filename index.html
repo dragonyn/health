@@ -2,9 +2,18 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#00a86b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="건강 수첩">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>나의 건강 수첩</title>
-<meta name="claude:search" content="개인 건강 기록 앱. 매일 공복혈당·혈압·체중을 기록하고, 운동량을 주간 목표와 함께 분석하며, 신체 증상과 약 복용 체크를 남깁니다. 약 상자처럼 칸이 나뉜 흰 바탕에 초록과 분홍 블록, 추세 그래프와 한 달 기록 달력이 있습니다. 혈당 일지, 혈압 수첩, 체중 기록과 BMI, 복약 체크리스트, 건강 다이어리.">
+<meta name="claude:search" content="개인 건강 기록 앱. 매일 공복혈당·혈압·체중을 기록하고, 운동량을 주간 목표와 함께 분석하며, 신체 증상과 약 복용 체크를 남깁니다. 휴대폰 홈 화면에 앱으로 설치할 수 있고 백업 파일로 기록을 옮길 수 있습니다. 약 상자처럼 칸이 나뉜 흰 바탕에 초록과 분홍 블록, 추세 그래프와 한 달 기록 달력이 있습니다. 혈당 일지, 혈압 수첩, 체중 기록과 BMI, 복약 체크리스트, 건강 다이어리.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
 <style>
 /* VOICE everyday, calm and clinical: a personal record you keep for your doctor
@@ -17,11 +26,12 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
-.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
-header{border-top:10px solid var(--em);padding:30px 0 8px}
+body{background:var(--bg);color:var(--ink);overscroll-behavior-y:none;font:16px/1.55 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px,env(safe-area-inset-right,0px)) 0 max(4vw,16px,env(safe-area-inset-left,0px))}
+html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+header{border-top:calc(10px + env(safe-area-inset-top,0px)) solid var(--em);padding:30px 0 8px}
 .hd{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px}
-h1{font-size:clamp(30px,4.4vw,44px);line-height:1.05;letter-spacing:-.03em;margin:0;font-weight:800}
+h1{font-size:clamp(30px,4.4vw,44px);line-height:1.15;letter-spacing:-.03em;margin:0;font-weight:800}
 .sub{color:var(--mut);margin:6px 0 0;font-size:15px}
 .sync{font-size:13px;color:var(--mut);display:flex;align-items:center;gap:6px}
 .sync i{width:8px;height:8px;border-radius:50%;background:var(--amb);display:inline-block}
@@ -29,6 +39,8 @@ h1{font-size:clamp(30px,4.4vw,44px);line-height:1.05;letter-spacing:-.03em;margi
 nav{display:flex;gap:4px;overflow-x:auto;border-bottom:2px solid var(--ink);margin-top:18px;scrollbar-width:none}
 nav button{flex:none;font:600 16px Pretendard,sans-serif;background:none;border:0;color:var(--mut);padding:12px 14px;min-height:46px;cursor:pointer;border-bottom:4px solid transparent;margin-bottom:-2px}
 nav button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--em)}
+nav svg{display:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav .ls{display:none}
 nav button:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--em);outline-offset:2px}
 .demo{background:var(--pink);color:var(--ink);padding:10px 14px;margin:16px 0 0;font-size:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
 .demo[hidden]{display:none}
@@ -110,6 +122,18 @@ footer{border-top:1px solid var(--line);padding:16px 0 30px;font-size:13px;color
 @media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:1000px){.box{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.box{grid-template-columns:repeat(2,minmax(0,1fr))}.cell{min-height:118px}}
+@media(max-width:600px){
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;margin:0;border:0;border-top:1px solid var(--line);background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);overflow:visible}
+nav button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;padding:8px 0 6px;min-height:58px;margin:0;border-bottom:0;border-top:3px solid transparent}
+nav button[aria-selected=true]{border-top-color:var(--em);color:var(--emk)}
+nav svg{display:block}nav .lf{display:none}nav .ls{display:block}
+body{padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
+.toast{bottom:calc(80px + env(safe-area-inset-bottom,0px))}
+header{padding-top:18px}
+section{padding-top:16px}
+.cols{gap:16px;margin-top:16px}
+.panel{padding:14px}
+}
 @media(max-width:600px){table{font-size:14px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mut);font-weight:500;text-align:left}.stack td.a::before{content:""}}
 </style>
 </head>
@@ -120,13 +144,13 @@ footer{border-top:1px solid var(--line);padding:16px 0 30px;font-size:13px;color
     <div class="sync" id="sync"><i></i><span>불러오는 중…</span></div>
   </div>
   <nav role="tablist" id="nav">
-    <button role="tab" data-t="home" aria-selected="true">오늘</button>
-    <button role="tab" data-t="glu">공복혈당</button>
-    <button role="tab" data-t="bp">혈압</button>
-    <button role="tab" data-t="wt">체중</button>
-    <button role="tab" data-t="ex">운동</button>
-    <button role="tab" data-t="sy">증상</button>
-    <button role="tab" data-t="md">약 복용</button>
+    <button role="tab" data-t="home" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span class="lf">오늘</span><span class="ls">오늘</span></button>
+    <button role="tab" data-t="glu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 4 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 3-7 6-11z"/></svg><span class="lf">공복혈당</span><span class="ls">혈당</span></button>
+    <button role="tab" data-t="bp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg><span class="lf">혈압</span><span class="ls">혈압</span></button>
+    <button role="tab" data-t="wt"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 10a3.5 3.5 0 0 1 7 0M12 10l1.5-2"/></svg><span class="lf">체중</span><span class="ls">체중</span></button>
+    <button role="tab" data-t="ex"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7"/><path d="M12 13V9.5M10 3h4"/></svg><span class="lf">운동</span><span class="ls">운동</span></button>
+    <button role="tab" data-t="sy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5a2 2 0 0 1 4 0v8.5a4 4 0 1 1-4 0z"/><path d="M12 11v5"/></svg><span class="lf">증상</span><span class="ls">증상</span></button>
+    <button role="tab" data-t="md"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="8.5" width="19" height="7" rx="3.5" transform="rotate(-40 12 12)"/><path d="M9.3 8.8l5.4 6.4"/></svg><span class="lf">약 복용</span><span class="ls">약</span></button>
   </nav>
   <div class="demo" id="demo" hidden><span>지금 보이는 기록은 <b>예시</b>입니다. 첫 기록을 저장하면 예시는 사라지고 내 기록만 남습니다.</span></div>
 </header>
@@ -257,10 +281,14 @@ footer{border-top:1px solid var(--line);padding:16px 0 30px;font-size:13px;color
 
 <footer class="wrap">
   <div class="btns" style="margin-bottom:10px"><button class="btn ghost sm" id="csv">전체 기록 CSV 복사</button><button class="btn ghost sm" id="sum">진료용 요약 복사</button></div>
+  <div class="btns" style="margin-bottom:10px"><button class="btn ghost sm" id="bk-save">백업 파일 저장</button><button class="btn ghost sm" id="bk-copy">백업 복사</button><button class="btn ghost sm" id="bk-open">백업 가져오기</button></div>
+  <p style="margin:0 0 8px">휴대폰 앱으로 쓸 때 기록은 그 휴대폰에만 저장됩니다. 기기를 바꾸거나 앱을 지우기 전에 백업 파일을 저장해 두세요.</p>
   이 수첩은 기록을 돕는 도구이며 진단이나 처방을 대신하지 않습니다. 값이 기준을 자주 벗어나면 담당 의사와 상의하세요.
 </footer>
 
 <dialog id="dlg"><p id="dlg-t" style="margin-top:0"></p><div class="btns"><button class="btn" id="dlg-y">삭제</button><button class="btn ghost" id="dlg-n">취소</button></div></dialog>
+<dialog id="imp"><h3>백업 가져오기</h3><p class="note">백업 파일을 고르거나, 복사해 둔 백업 내용을 붙여 넣으세요. 같은 기록은 덮어쓰고 없는 기록은 더합니다.</p>
+<form id="imp-f" method="dialog" style="gap:10px"><label>백업 파일 <input id="imp-file" type="file" accept=".json,application/json"></label><label>또는 붙여 넣기 <textarea id="imp-txt" rows="4"></textarea></label><div class="btns"><button class="btn em" id="imp-y" type="button">가져오기</button><button class="btn ghost" id="imp-n" type="button">닫기</button></div></form></dialog>
 <div class="toast" id="toast"><span id="toast-t"></span><button id="toast-u" hidden>되돌리기</button></div>
 
 <script>
@@ -570,6 +598,27 @@ $('#sum').onclick=()=>{const g=inLast(S.g,30),b=inLast(S.b,30),wl=inLast(S.w,30)
   `증상: ${s.length?s.map(x=>`${x.date} ${x.list.join(', ')}(정도 ${x.sev}, ${x.dur})`).join(' / '):'없음'}`,
   `복용 약: ${S.meds.map(m=>`${m.name} ${m.dose} (${m.slots.join(', ')})`).join(' / ')||'없음'}`];
   copy(L.join('\n'),'진료용 요약을 복사했습니다')};
+
+/* ---------- backup ---------- */
+const backup=()=>JSON.stringify({app:'health-log',v:1,saved:new Date().toISOString(),months,prof});
+$('#bk-save').onclick=()=>{if(demo){toast('저장된 기록이 아직 없습니다');return}try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([backup()],{type:'application/json'}));a.download='건강수첩-백업-'+today()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('백업 파일을 저장했습니다')}catch(e){toast('이 화면에서는 파일 저장이 막혀 있습니다. 백업 복사를 쓰세요')}};
+$('#bk-copy').onclick=()=>{if(demo){toast('저장된 기록이 아직 없습니다');return}copy(backup(),'백업 내용을 복사했습니다. 메모 앱 등에 붙여 두세요')};
+$('#bk-open').onclick=()=>{$('#imp-file').value='';$('#imp-txt').value='';$('#imp').showModal()};
+$('#imp-n').onclick=()=>$('#imp').close();
+$('#imp-y').onclick=async()=>{
+  let txt=$('#imp-txt').value.trim();const f=$('#imp-file').files[0];if(f)txt=await f.text();
+  let j;try{j=JSON.parse(txt)}catch(e){toast('백업 내용을 읽지 못했습니다');return}
+  if(!j||j.app!=='health-log'||typeof j.months!=='object'){toast('건강 수첩 백업이 아닙니다');return}
+  startReal();let n=0;
+  for(const[k,m]of Object.entries(j.months||{})){if(!/^\d{4}-\d{2}$/.test(k)||!m)continue;const d={...blank(),...months[k]};
+    for(const kind of KIND){if(!Array.isArray(m[kind]))continue;const map=new Map((d[kind]||[]).map(x=>[x.id,x]));for(const it of m[kind])if(it&&it.id&&it.date){map.set(it.id,it);n++}d[kind]=[...map.values()]}
+    months[k]=d;writeDoc(k,d)}
+  if(j.prof&&typeof j.prof==='object'){const cur=prof||{};const mm=new Map((cur.meds||[]).map(x=>[x.id,x]));for(const m of j.prof.meds||[])if(m&&m.id)mm.set(m.id,m);prof={...cur,...j.prof,meds:[...mm.values()]};writeDoc('profile',prof)}
+  if(!col)localSave();rebuild();$('#imp').close();toast(n+'개 기록을 가져왔습니다');
+};
+
+/* ---------- installable app (ignored inside the Claude viewer) ---------- */
+try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 
 show(location.hash.slice(1));
 connect();
